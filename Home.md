@@ -1,0 +1,47 @@
+This is my (rough) wiki-dump for Ansible stuff. I'll clean this up once I get my sh** together.
+
+## Getting started
+
+First you'll need to choose an installation method that would be most compatible/sustainable with whichever host OS you choose to install Ansible on.  For me, this is currently Debian/Ubuntu, and I have chosen to use pip for my initial installation, which was quite easily done (I've now installed via both pip and apt-get and both appear to work fine, the only difference being that the apt-get method installs to /usr/bin/ansible, and pip installs it to /usr/local/bin/ansible...). Just to get a general feel for how things work, I'd recommend starting off by just issuing some ad hoc commands in Ansible **on some Vagrant/Docker test systems** (don't do this on any "live" systems...trust me, it's *very* easy to screw something up, and it's pretty easy to just spin something up with Docker, etc. to practice with...), which unlike Puppet, is *much* easier to do right out of the gate - since you're only using ssh keys, and not dealing with an entire certificate chain.  It's generally a good idea to start off by copying `/etc/ansible/ansible.cfg` to a subdirectory you create under your home directory, i.e. `~/ansible_test`, etc.  This way you'll have an unaltered original for reference later.
+
+Ansible is also relatively easy to configure and run as a non-root user, provided the user you're running it as has the ability to run sudo, and wouldn't be otherwise restricted from gaining local system privileges or need to authenticate through a proxy, etc. (of which there are also relatively straightforward ways by which to handle this condition, i.e. use of the "environment" built-in element in your playbooks, etc...).
+
+Next, once you get comfortable with the basics, the super-important concept of "roles' will start to make sense.  I'd suggest doing a fair bit with the ad hoc commands and getting familiar with some of the underlying constructs available for use in your yaml/playbooks first, but you should *defintely* spend some time understanding roles immediately following (once you understand roles, then you will be pretty floored by what's available via `ansible-galaxy` - which would seemingly surpass what's available through Chef, Salt, Puppet, etc. - (I'll however give a nod to Puppet-DB here as to what's available relative to more massive scale-out considerations..)
+
+## Basic User Management
+Since it's likely that you will encounter the need to manage system users and groups as an early task with Ansible, and since I have not encountered much straightforward discussion of this task among the various guides/resources I've consulted initially (most seem more specifically interested in installing/maintaining packages and dependencies...) It's perhaps worthwhile to start our discussion and command/config examples here. At the moment, I'm still getting a feel for what seems like the most scalable foundation for approaching this task, and iterating on it as requirements would seem to change (along with including instructions and sample code corresponding to a particular use case, i.e. "creating and adding users to a specific group, then installing pyenv with a couple of specific python version for all users of that system group, etc...).
+
+To be cont'd...
+
+## **Update and MASSIVE WORD OF CAUTION**
+
+Ok. I'll just come clean here and say that Ansible *will allow you to fuck things up in powerfully destructive ways that Puppet will absolutely, and very intentionally, prevent you from doing, unless you say, opt to use some **completely unsupported and risky** "foreign language github MCO shell module" that allows you to do a direct exec across multiple hosts - the existence of which you only just discovered after a solid 45 minutes of determined googling...*
+
+Soooooo - all this to say - "Stay tuned for my next github installment where I discuss being *completely accountable and sincerely apologizing to all the people whose data you just completely obliterated*, while - and this is important - *resisting the urge to defend yourself*".
+
+### Followed immediately by: 
+
+"Getting to work figuring out how to use `testdisk` and `photorec` along with some clever shell/python scripts you've hacked together for sorting through (hopefully) all the cryptically-named, root-owned files you now (again, hopefully) have saved on a separate partition you've thoughfully created - with ample space - smartly anticipating just such an occassion where you may need to recover stuff you likely won't have any backups for".
+
+### Which then naturally includes the FAQ item:
+
+1. How to answer the question: "Why wasn't any of this backed-up?" - which should really just link back to the first "apology" article referenced above.
+
+**I don't think I can state this more emphatically, *sometimes the problems with doing some form of "mass exec"-style command on the command-line aren't immediately obvious* **
+
+We *all* love to think *"wow, that's pretty stupid...I would never make that mistake..."* - but what none of us *really* realize (until that precise moment when we ourselves are having to face the music of this particular funeral dirge...) is that sometimes you might not even be able to **see** the error that you are about to make.  
+
+This can *very* easily result from having encountered some weird, inexplicable terminal issue, or some other anomaly that appears seemingly out of nowhere in your environment perhaps only after you do a `sudo bash`, which then either renders things *invisibly* or *incorrectly* - for example a jumbled mess of output from `ctrl + r`, which then gets even more messy once you attempt to "fix" the command by backspacing/editing it, which then leads to the realization that now *your cursor has suddenly disappeared*, and ultimately to what you *absolutely thought* was a lengthy, yet benign command line "ssh-in-a-for-loop"-string containing a harmless `ls -ld` now featuring the *terrifying inclusion of an `rm -rf`*, somehow "concatenated" from a previous command --**or** possibly resulting in alteration of the relative scope of an ad hoc `ansible` command - once *only* targeting localhost/vagrant/docker test environments - now unexpectedly matching either something in your Ansible `hosts` file, a file in your`group_vars` directory, or something else you forgot/didn't anticipate that's been **invisibly truncated/isn't appearing in stdout** included as, for example, a trailing `--extra-vars` flag, which you have now just unintentionally executed across your entire infrastructure :( 
+
+<img src="https://raw.githubusercontent.com/rodtreweek/i/master/ansible/term_probs.gif" height="450">
+
+**Bottom line: Think very hard about doing any form of "mass ssh" command-line execution, and DO NOT USE the Ansible shell module from the command-line unless you absolutely cannot accomplish what you seek in a more structured and suitably contained manner --and are absolutely certain you have functional backups for any damage you might do.** 
+
+It's almost always going to be the wrong approach.  If you *absolutely believe* it's necessary, give yourself the rest of the day to think about it before you pull the trigger, since you might not *actually see* that the gun is pointed directly at your head :(
+
+
+## Links
+- This is awesome: https://serversforhackers.com/c/an-ansible-tutorial - no more MCO wrangling for me :).
+- Some suggestions on user management here: https://dzone.com/articles/user-management-with-ansible
+- Ansible Galaxy vid here: https://codereviewvideos.com/course/ansible-tutorial/video/ansible-galaxy-tutorial
+- Ansible Galaxy role for pyenv: https://github.com/pyenv/pyenv
